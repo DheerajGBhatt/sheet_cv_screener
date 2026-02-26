@@ -399,13 +399,33 @@
     spinner.style.display = 'block';
     document.getElementById('result').style.display = 'none';
 
+    // Guard: catch un-substituted Amplify placeholder
+    if (!API_BASE || API_BASE.includes('${')) {
+      const result = document.getElementById('result');
+      result.className     = 'error';
+      result.style.display = 'block';
+      document.getElementById('resultIcon').innerHTML    = ICONS.error;
+      document.getElementById('resultTitle').textContent = 'Configuration error';
+      document.getElementById('resultMsg').textContent   = 'API_BASE_URL is not set. Configure it in Amplify environment variables and redeploy.';
+      document.getElementById('successDetails').style.display = 'none';
+      btn.disabled = false; btnTxt.textContent = 'Screen CVs'; spinner.style.display = 'none';
+      return;
+    }
+
     try {
       const resp = await fetch(API_BASE + '/screen-sheet', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sheet_url: sheetUrl, role_name: roleName }),
       });
-      const data = await resp.json();
+
+      // Parse JSON separately so a non-JSON body doesn't masquerade as a network error
+      let data;
+      try {
+        data = await resp.json();
+      } catch {
+        data = { message: `Server returned HTTP ${resp.status} with a non-JSON body.` };
+      }
 
       const result = document.getElementById('result');
       result.className     = resp.ok ? 'success' : 'error';
@@ -429,12 +449,13 @@
         document.getElementById('openLink').href = data.new_sheet_url;
       }
     } catch (err) {
+      // Only true network/CORS failures land here
       const result = document.getElementById('result');
       result.className     = 'error';
       result.style.display = 'block';
       document.getElementById('resultIcon').innerHTML    = ICONS.error;
       document.getElementById('resultTitle').textContent = 'Network error';
-      document.getElementById('resultMsg').textContent   = 'Could not reach the API. Check that API_BASE_URL is configured correctly.';
+      document.getElementById('resultMsg').textContent   = 'Could not reach the API. Check that API_BASE_URL is configured correctly and the endpoint is reachable.';
       document.getElementById('successDetails').style.display = 'none';
     } finally {
       btn.disabled          = false;
