@@ -1,0 +1,17 @@
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        # Substitute ${API_BASE_URL} (set in Amplify environment variables)
+        # with the deployed Lambda Function URL.
+        # envsubst '${API_BASE_URL}' only replaces that one variable and
+        # leaves all other ${...} patterns (JS template literals, etc.) untouched.
+        - mkdir -p build
+        - envsubst '${API_BASE_URL}' < index.html > build/index.html
+  artifacts:
+    baseDirectory: build
+    files:
+      - '**/*'
+  cache:
+    paths: []

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Screener</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #1a1a2e;
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header .logo {
+      width: 32px; height: 32px;
+      background: #4f8ef7;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    header .logo svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; }
+    header h1 { color: #fff; font-size: 1rem; font-weight: 600; }
+    header .badge {
+      margin-left: auto;
+      background: #2a2a4a;
+      color: #8892b0;
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid #3a3a5a;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3rem 1rem 4rem;
+    }
+    .container { width: 100%; max-width: 560px; }
+
+    .hero { text-align: center; margin-bottom: 2rem; }
+    .hero h2 { font-size: 1.6rem; font-weight: 700; color: #1a1a2e; margin-bottom: 0.5rem; }
+    .hero p { color: #6b7280; font-size: 0.92rem; line-height: 1.6; }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      padding: 2rem;
+    }
+
+    .field-group { margin-bottom: 1.25rem; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    label span { color: #9ca3af; font-weight: 400; margin-left: 4px; }
+
+    /* text input */
+    .input-wrap { position: relative; }
+    .input-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; fill: none; stroke: #9ca3af; stroke-width: 2;
+      pointer-events: none;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 12px 11px 38px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #111;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus { border-color: #4f8ef7; }
+    input[type="text"]::placeholder { color: #c0c8d8; }
+
+    /* select */
+    .select-wrap { position: relative; display: flex; align-items: center; }
+    .select-wrap > svg:first-child {
+      position: absolute; left: 12px;
+      width: 16px; height: 16px; fill: none; stroke: #9ca3af; stroke-width: 2;
+      pointer-events: none; z-index: 1;
+    }
+    .select-wrap .chevron {
+      position: absolute; right: 12px;
+      width: 16px; height: 16px; fill: none; stroke: #9ca3af; stroke-width: 2;
+      pointer-events: none;
+    }
+    select {
+      width: 100%;
+      padding: 11px 36px 11px 38px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #111;
+      background: #fff;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    select:focus { border-color: #4f8ef7; }
+
+    /* custom role input (shown only when Custom… is selected) */
+    #roleNameCustom {
+      display: none;
+      margin-top: 8px;
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #111;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    #roleNameCustom:focus { border-color: #4f8ef7; }
+
+    /* pills */
+    .info-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .pill {
+      display: flex; align-items: center; gap: 5px;
+      background: #f0f6ff; border: 1px solid #d1e3ff;
+      color: #3b6fd4; font-size: 0.76rem; font-weight: 500;
+      padding: 4px 10px; border-radius: 20px;
+    }
+    .pill svg { width: 12px; height: 12px; }
+
+    /* button */
+    button[type="submit"] {
+      width: 100%;
+      background: #1a1a2e; color: #fff; border: none;
+      border-radius: 8px; padding: 12px;
+      font-size: 0.92rem; font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.15s;
+    }
+    button[type="submit"]:hover:not(:disabled) { background: #2d2d50; }
+    button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* result */
+    #result {
+      margin-top: 1.25rem; border-radius: 10px; padding: 1.25rem;
+      display: none; animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+    #result.success { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    #result.error   { background: #fef2f2; border: 1px solid #fecaca; }
+
+    .result-header { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+    .result-icon {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .success .result-icon { background: #dcfce7; }
+    .error   .result-icon { background: #fee2e2; }
+    .result-icon svg { width: 16px; height: 16px; }
+    .result-title { font-size: 0.88rem; font-weight: 700; }
+    .success .result-title { color: #166534; }
+    .error   .result-title { color: #991b1b; }
+    .result-msg { font-size: 0.82rem; line-height: 1.5; }
+    .success .result-msg { color: #166534; }
+    .error   .result-msg { color: #b91c1c; }
+
+    /* stats */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 1rem 0; }
+    .stat {
+      background: #fff; border: 1px solid #d1fae5;
+      border-radius: 8px; padding: 10px 12px; text-align: center;
+    }
+    .stat-num { font-size: 1.3rem; font-weight: 700; color: #15803d; }
+    .stat-lbl { font-size: 0.7rem; color: #6b7280; margin-top: 1px; }
+
+    /* detected columns */
+    .cols-section { margin-top: 0.75rem; }
+    .cols-title {
+      font-size: 0.76rem; font-weight: 600; color: #374151;
+      margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .cols-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .col-chip {
+      background: #f3f4f6; border: 1px solid #e5e7eb;
+      border-radius: 6px; padding: 4px 10px;
+      font-size: 0.76rem; color: #374151;
+    }
+    .col-chip span { color: #9ca3af; }
+
+    /* open link */
+    .open-link {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      margin-top: 1rem;
+      background: #16a34a; color: #fff;
+      text-decoration: none; border-radius: 8px;
+      padding: 10px 16px; font-size: 0.88rem; font-weight: 600;
+      transition: background 0.15s;
+    }
+    .open-link:hover { background: #15803d; }
+    .open-link svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2; }
+
+    footer {
+      text-align: center; padding: 1.25rem;
+      font-size: 0.76rem; color: #9ca3af;
+    }
+    footer strong { color: #6b7280; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+  </div>
+  <h1>CV Screener</h1>
+  <span class="badge">Powered by AWS Bedrock</span>
+</header>
+
+<main>
+  <div class="container">
+
+    <div class="hero">
+      <h2>Screen Candidates</h2>
+      <p>Paste a Google Sheet URL, select the role, and let AI screen every CV.</p>
+    </div>
+
+    <div class="card">
+      <form id="screenForm">
+
+        <div class="field-group">
+          <label for="sheetUrl">
+            Google Sheet URL
+            <span>(must be shared with the service account)</span>
+          </label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+            <input
+              id="sheetUrl"
+              type="text"
+              placeholder="https://docs.google.com/spreadsheets/d/…"
+              required
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="roleName">Role</label>
+          <div class="select-wrap">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <select id="roleName" required>
+              <option value="">— Select a role —</option>
+              <optgroup label="Frontend">
+                <option value="Frontend Engineer">Frontend Engineer</option>
+                <option value="Frontend Intern">Frontend Intern</option>
+              </optgroup>
+              <optgroup label="Backend">
+                <option value="Backend Engineer">Backend Engineer</option>
+                <option value="Backend Intern">Backend Intern</option>
+              </optgroup>
+            </select>
+            <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <input id="roleNameCustom" type="text" placeholder="Enter role name" autocomplete="off" />
+        </div>
+
+        <div class="info-row">
+          <div class="pill">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            AI-powered scoring
+          </div>
+          <div class="pill">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Results in new sheet
+          </div>
+          <div class="pill">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            No data stored
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn">
+          <span id="btnText">Screen CVs</span>
+          <div class="spinner" id="spinner"></div>
+        </button>
+      </form>
+
+      <div id="result">
+        <div class="result-header">
+          <div class="result-icon" id="resultIcon"></div>
+          <div>
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-msg"   id="resultMsg"></div>
+          </div>
+        </div>
+        <div id="successDetails" style="display:none">
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-num" id="statScreened">—</div>
+              <div class="stat-lbl">CVs screened</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num" id="statFailed">—</div>
+              <div class="stat-lbl">Failed</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">0</div>
+              <div class="stat-lbl">Data stored</div>
+            </div>
+          </div>
+          <div class="cols-section">
+            <div class="cols-title">Columns detected</div>
+            <div class="cols-grid" id="colsGrid"></div>
+          </div>
+          <a id="openLink" href="#" target="_blank" rel="noopener" class="open-link">
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open results sheet
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  Built with <strong>AWS Amplify</strong> + <strong>AWS Lambda</strong> + <strong>AWS Bedrock</strong>
+  &nbsp;·&nbsp; No candidate data is stored or logged
+</footer>
+
+<script>
+  // Injected at Amplify build time — set API_BASE_URL in Amplify env vars.
+  const API_BASE = '${API_BASE_URL}';
+
+  const ICONS = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>',
+    error:   '<svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  };
+
+  // Show/hide custom role input
+  document.getElementById('roleName').addEventListener('change', function(e) {
+    const custom = document.getElementById('roleNameCustom');
+    custom.style.display = e.target.value === 'custom' ? 'block' : 'none';
+    if (e.target.value === 'custom') custom.focus();
+  });
+
+  function getRole() {
+    const sel = document.getElementById('roleName').value;
+    return sel === 'custom' ? document.getElementById('roleNameCustom').value.trim() : sel;
+  }
+
+  function chip(label, value) {
+    const el = document.createElement('div');
+    el.className = 'col-chip';
+    el.innerHTML = '<span>' + label + ':</span> ' + (value || '<em>not found</em>');
+    return el;
+  }
+
+  document.getElementById('screenForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const sheetUrl = document.getElementById('sheetUrl').value.trim();
+    const roleName = getRole();
+    if (!sheetUrl || !roleName) return;
+
+    const btn     = document.getElementById('submitBtn');
+    const btnTxt  = document.getElementById('btnText');
+    const spinner = document.getElementById('spinner');
+
+    btn.disabled          = true;
+    btnTxt.textContent    = 'Screening\u2026 (this may take a few minutes)';
+    spinner.style.display = 'block';
+    document.getElementById('result').style.display = 'none';
+
+    try {
+      const resp = await fetch(API_BASE + '/screen-sheet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sheet_url: sheetUrl, role_name: roleName }),
+      });
+      const data = await resp.json();
+
+      const result = document.getElementById('result');
+      result.className     = resp.ok ? 'success' : 'error';
+      result.style.display = 'block';
+      document.getElementById('resultIcon').innerHTML    = ICONS[resp.ok ? 'success' : 'error'];
+      document.getElementById('resultTitle').textContent = resp.ok ? 'Screening complete' : 'Screening failed';
+      document.getElementById('resultMsg').textContent   = data.message || data.error || '';
+
+      const details = document.getElementById('successDetails');
+      details.style.display = resp.ok ? 'block' : 'none';
+
+      if (resp.ok) {
+        document.getElementById('statScreened').textContent = data.rows_screened;
+        document.getElementById('statFailed').textContent   = data.rows_failed;
+        const grid = document.getElementById('colsGrid');
+        grid.innerHTML = '';
+        const cd = data.columns_detected;
+        grid.appendChild(chip('Name', cd.name));
+        grid.appendChild(chip('Email', cd.email));
+        grid.appendChild(chip('Resume Link', cd.resume_link));
+        document.getElementById('openLink').href = data.new_sheet_url;
+      }
+    } catch (err) {
+      const result = document.getElementById('result');
+      result.className     = 'error';
+      result.style.display = 'block';
+      document.getElementById('resultIcon').innerHTML    = ICONS.error;
+      document.getElementById('resultTitle').textContent = 'Network error';
+      document.getElementById('resultMsg').textContent   = 'Could not reach the API. Check that API_BASE_URL is configured correctly.';
+      document.getElementById('successDetails').style.display = 'none';
+    } finally {
+      btn.disabled          = false;
+      btnTxt.textContent    = 'Screen CVs';
+      spinner.style.display = 'none';
+    }
+  });
+</script>
+
+</body>
+</html>
